@@ -1,0 +1,24 @@
+{
+  "name": "omr-practice",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "src/shared",
+    "src/practice",
+    "src/tab"
+  ],
+  "scripts": {
+    "build": "npm run build -w src/shared && npm run build -w src/practice && npm run build -w src/tab",
+    "assets": "npm run build && node scripts/export-assets.ts",
+    "exe": "bash build.sh",
+    "typecheck": "npm run build -w src/shared && npm run typecheck -w src/practice && npm run typecheck -w src/tab && tsc -p scripts",
+    "test": "npm run build -w src/shared && npm run test -w src/practice",
+    "dev:tab": "npm run dev -w src/tab"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

@@ -1,0 +1,25 @@
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+*.log
+
+# 예전 체험판(Node) 제출·잉크·로그인
+local-data*/
+
+# 실행하면 exe 옆에 생기는 저장 폴더(학생 이름·잉크 — 저장소에 올리지 않는다)
+omr-practice-data/
+*.exe
+
+# secrets
+env/
+certs/
+
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# 우리 학교 답안지 원본 · 인수인계 메모 (공개하지 않음)
+local-school/
+CLAUDE.md

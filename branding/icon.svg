@@ -1,0 +1,50 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    OMR 답안지 쓰기 연습(omr-practice) 아이콘 — 큰 크기용(256px 이상). gen.py 로 생성.
+
+    teaveloper 공용 규격: 800x800 라운드 사각형(rx 184) · 공식 그라데이션 · 흰색 죽방
+    (원보다 밑변이 넓고 높이 ≈ 원 지름 — 좁고 길면 열쇠구멍으로 보인다).
+
+    이 앱만의 것: 죽방이 싸인펜으로 OMR 답안지 칸을 꽉 채워 칠한다.
+    작은 크기(16·32·48px)는 icon-small.svg (답안지만).
+  -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"   stop-color="#6366f1"/>
+      <stop offset="50%"  stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="112" y="112" width="800" height="800" rx="184" fill="url(#g)"/>
+
+  <!-- 죽방 — 원 r72 · 밑변 172 · 높이 156 -->
+  <g fill="#ffffff">
+    <circle cx="296" cy="300" r="72"/>
+    <path d="M296 348 L210 504 L382 504 Z"/>
+  </g>
+
+  <!-- OMR 답안지 -->
+  <rect x="452" y="330" width="380" height="470" rx="38" fill="#ffffff"/>
+  <rect x="491" y="361" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="572" y="355" width="54" height="86" rx="27" fill="#312e81"/>
+  <rect x="664" y="361" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="751" y="361" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="491" y="472" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="578" y="472" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="664" y="472" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="745" y="466" width="54" height="86" rx="27" fill="#312e81"/>
+  <rect x="485" y="578" width="54" height="86" rx="27" fill="#312e81"/>
+  <rect x="578" y="584" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="664" y="584" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="751" y="584" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="491" y="695" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="578" y="695" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="658" y="689" width="54" height="86" rx="27" fill="#312e81"/>
+  <rect x="751" y="695" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+
+  <!-- 싸인펜 (촉이 칠하는 칸에) -->
+  <line x1="330" y1="640" x2="478" y2="675" stroke="#ffffff" stroke-width="64" stroke-linecap="round"/>
+  <line x1="330" y1="640" x2="478" y2="675" stroke="#312e81" stroke-width="40" stroke-linecap="round"/>
+  <path d="M473 695 L540 690 L482 656 Z" fill="#312e81" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+</svg>

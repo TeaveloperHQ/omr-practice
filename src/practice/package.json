@@ -1,0 +1,20 @@
+{
+  "name": "@omr-practice/practice",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "연습 문항·정답 (교실 서버 exe 에만 들어간다 — 학생 화면에는 정답을 넣지 않는다)",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@omr-practice/shared": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.5.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.0"
+  }
+}

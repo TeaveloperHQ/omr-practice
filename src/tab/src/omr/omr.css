@@ -1,0 +1,214 @@
+/* 펜으로 쓰는 답안지. 손가락·펜 동작은 모두 직접 처리하므로 브라우저 기본 스크롤·확대를 끈다. */
+.omr-shell {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+
+.omr-viewport {
+  height: 100%;
+  overflow: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: #e9e6d8;
+  border-radius: 8px;
+  cursor: crosshair;
+  overscroll-behavior: contain;
+}
+
+.omr-viewport.omr-readonly {
+  cursor: grab;
+}
+
+.omr-page {
+  position: relative;
+  aspect-ratio: 3300 / 2550;
+  /* 설명 글씨를 답안지 크기에 맞춰 키운다 (cqw) */
+  container-type: inline-size;
+}
+
+.omr-page[hidden] {
+  display: none;
+}
+
+.omr-page > img,
+.omr-page > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.omr-highlight {
+  position: absolute;
+  border: 3px solid;
+  border-radius: 6px;
+  pointer-events: none;
+  animation: omr-blink 1.2s ease-in-out 3;
+}
+
+.omr-error {
+  border-color: #d13438;
+  background: rgb(209 52 56 / 12%);
+}
+
+.omr-warning {
+  border-color: #c27c00;
+  background: rgb(255 185 0 / 14%);
+}
+
+.omr-info {
+  border-color: #0f6cbd;
+}
+
+@keyframes omr-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.omr-zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+.omr-zoom button {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  border: 1px solid #bbb;
+  background: rgb(255 255 255 / 92%);
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* 시험지 — 학교 출제원안지처럼 */
+.paper {
+  font-family: "Batang", "바탕", "Noto Serif KR", serif;
+  line-height: 1.7;
+  color: #111;
+  background: #fff;
+  padding: 16px 18px 40px;
+  border-radius: 8px;
+}
+
+.paper h2 {
+  font-size: 18px;
+  text-align: center;
+  margin: 0 0 8px;
+}
+
+.paper .intro {
+  border: 1px solid #333;
+  padding: 8px 12px;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.paper .intro li {
+  margin-left: 16px;
+}
+
+.paper .question {
+  margin-bottom: 18px;
+  break-inside: avoid;
+}
+
+.paper .options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 2px 12px;
+  margin: 4px 0 0 18px;
+}
+
+.paper .essay-head {
+  font-weight: bold;
+}
+
+.paper .part {
+  margin-left: 14px;
+}
+
+.paper .blank-line {
+  margin-left: 14px;
+  border-bottom: 1px solid #666;
+  width: 80%;
+  height: 26px;
+}
+
+/* 학생이 쓰지 않는 칸 — 빗금과 이름. 펜은 그대로 지나간다 */
+.omr-guide {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed rgb(90 90 90 / 70%);
+  border-radius: 4px;
+  background: repeating-linear-gradient(135deg, rgb(120 120 120 / 16%) 0 6px, rgb(255 255 255 / 30%) 6px 12px);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2cqw;
+  overflow: hidden;
+  text-align: center;
+  color: #374151;
+  line-height: 1.15;
+}
+
+.omr-guide b {
+  font-size: 1.15cqw;
+  background: rgb(255 255 255 / 85%);
+  padding: 0 0.3cqw;
+  border-radius: 3px;
+}
+
+.omr-guide span {
+  font-size: 0.85cqw;
+  background: rgb(255 255 255 / 85%);
+  padding: 0 0.3cqw;
+  border-radius: 3px;
+}
+
+/* 시험지 위에 쓰기 — 너비를 고정한 시험지를 화면에 맞게 확대·축소한다 */
+.paper-ink {
+  position: relative;
+  overflow: hidden;
+}
+
+.paper-ink-sheet {
+  position: relative;
+  transform-origin: 0 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+
+.paper-ink-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 답안지 설정의 학교 이름 — 스캔에 인쇄된 학교 이름 자리에 같은 색으로 써 넣는다 */
+.omr-school {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  color: #1386a0;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+}

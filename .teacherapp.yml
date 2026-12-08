@@ -1,0 +1,10 @@
+# teaveloper 포털 빌드 선언.
+#
+# 포털은 이 저장소를 받아 go build 만 한다 (npm 은 돌리지 않는다).
+# 그래서 화면(src/tab 을 빌드한 assets/web)과 문항(assets/sets.json)은 저장소에 커밋해 둔다 —
+# 소스를 고쳤으면 ./build.sh (npm run exe) 로 다시 만들고 함께 커밋한다.
+# exe 아이콘은 rsrc_windows_amd64.syso (branding/ 에서 생성, 리소스만 담은 COFF) 가 자동으로 링크된다.
+stack: go
+entry: .
+versionSource: tag
+notes: 교사 PC 에서 더블클릭하면 같은 와이파이의 태블릿이 QR 로 들어와 펜으로 OMR 답안지 쓰기를 연습합니다. 콘솔 창을 닫으면 끝납니다.
