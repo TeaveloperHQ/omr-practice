@@ -1,7 +1,7 @@
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
   <!--
     OMR 답안지 쓰기 연습 아이콘 — 작은 크기용(16·32·48px). gen.py 로 생성.
-    16px 에 죽방·펜·칸 16개를 다 넣으면 뭉개진다. 답안지와 칸 3×3 만 남겼다.
+    16px 에 죽방까지 넣으면 뭉개진다. 답안지(칸 2×2 + 서술형 두 줄, 굵게)만 남겼다.
   -->
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -14,14 +14,12 @@
   <rect x="112" y="112" width="800" height="800" rx="184" fill="url(#g)"/>
 
   <!-- OMR 답안지 -->
-  <rect x="252" y="222" width="520" height="580" rx="52" fill="#ffffff"/>
-  <rect x="310" y="271" width="96" height="128" rx="48" fill="#312e81"/>
-  <rect x="477" y="284" width="70" height="102" rx="35" fill="none" stroke="#6366f1" stroke-width="26"/>
-  <rect x="631" y="284" width="70" height="102" rx="35" fill="none" stroke="#6366f1" stroke-width="26"/>
-  <rect x="323" y="461" width="70" height="102" rx="35" fill="none" stroke="#6366f1" stroke-width="26"/>
-  <rect x="477" y="461" width="70" height="102" rx="35" fill="none" stroke="#6366f1" stroke-width="26"/>
-  <rect x="618" y="448" width="96" height="128" rx="48" fill="#312e81"/>
-  <rect x="323" y="638" width="70" height="102" rx="35" fill="none" stroke="#6366f1" stroke-width="26"/>
-  <rect x="464" y="625" width="96" height="128" rx="48" fill="#312e81"/>
-  <rect x="631" y="638" width="70" height="102" rx="35" fill="none" stroke="#6366f1" stroke-width="26"/>
+  <rect x="252" y="182" width="520" height="660" rx="52" fill="#ffffff"/>
+  <rect x="339" y="212" width="130" height="120" rx="65" fill="#312e81"/>
+  <rect x="575" y="232" width="90" height="80" rx="45" fill="none" stroke="#6366f1" stroke-width="40"/>
+  <rect x="359" y="382" width="90" height="80" rx="45" fill="none" stroke="#6366f1" stroke-width="40"/>
+  <rect x="555" y="362" width="130" height="120" rx="65" fill="#312e81"/>
+  <rect x="319" y="532" width="386" height="243" rx="60" fill="none" stroke="#6366f1" stroke-width="40"/>
+  <line x1="389" y1="620" x2="598" y2="620" stroke="#312e81" stroke-width="56" stroke-linecap="round"/>
+  <line x1="389" y1="687" x2="512" y2="687" stroke="#312e81" stroke-width="56" stroke-linecap="round"/>
 </svg>

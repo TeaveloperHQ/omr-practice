@@ -5,7 +5,7 @@
     teaveloper 공용 규격: 800x800 라운드 사각형(rx 184) · 공식 그라데이션 · 흰색 죽방
     (원보다 밑변이 넓고 높이 ≈ 원 지름 — 좁고 길면 열쇠구멍으로 보인다).
 
-    이 앱만의 것: 죽방이 싸인펜으로 OMR 답안지 칸을 꽉 채워 칠한다.
+    이 앱만의 것: 죽방 옆 OMR 답안지 — 위는 선택형 마킹 칸, 아래는 서술형 답란.
     작은 크기(16·32·48px)는 icon-small.svg (답안지만).
   -->
   <defs>
@@ -25,26 +25,21 @@
   </g>
 
   <!-- OMR 답안지 -->
-  <rect x="452" y="330" width="380" height="470" rx="38" fill="#ffffff"/>
-  <rect x="491" y="361" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
-  <rect x="572" y="355" width="54" height="86" rx="27" fill="#312e81"/>
-  <rect x="664" y="361" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
-  <rect x="751" y="361" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
-  <rect x="491" y="472" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
-  <rect x="578" y="472" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
-  <rect x="664" y="472" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
-  <rect x="745" y="466" width="54" height="86" rx="27" fill="#312e81"/>
-  <rect x="485" y="578" width="54" height="86" rx="27" fill="#312e81"/>
-  <rect x="578" y="584" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
-  <rect x="664" y="584" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
-  <rect x="751" y="584" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
-  <rect x="491" y="695" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
-  <rect x="578" y="695" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
-  <rect x="658" y="689" width="54" height="86" rx="27" fill="#312e81"/>
-  <rect x="751" y="695" width="42" height="74" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
-
-  <!-- 싸인펜 (촉이 칠하는 칸에) -->
-  <line x1="330" y1="640" x2="478" y2="675" stroke="#ffffff" stroke-width="64" stroke-linecap="round"/>
-  <line x1="330" y1="640" x2="478" y2="675" stroke="#312e81" stroke-width="40" stroke-linecap="round"/>
-  <path d="M473 695 L540 690 L482 656 Z" fill="#312e81" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+  <rect x="452" y="250" width="380" height="560" rx="38" fill="#ffffff"/>
+  <rect x="491" y="274" width="42" height="64" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="572" y="268" width="54" height="76" rx="27" fill="#312e81"/>
+  <rect x="664" y="274" width="42" height="64" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="751" y="274" width="42" height="64" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="491" y="368" width="42" height="64" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="578" y="368" width="42" height="64" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="664" y="368" width="42" height="64" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="745" y="362" width="54" height="76" rx="27" fill="#312e81"/>
+  <rect x="485" y="456" width="54" height="76" rx="27" fill="#312e81"/>
+  <rect x="578" y="462" width="42" height="64" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="664" y="462" width="42" height="64" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="751" y="462" width="42" height="64" rx="21" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <rect x="492" y="556" width="300" height="214" rx="18" fill="none" stroke="#6366f1" stroke-width="12"/>
+  <line x1="518" y1="612" x2="746" y2="612" stroke="#312e81" stroke-width="22" stroke-linecap="round"/>
+  <line x1="518" y1="663" x2="692" y2="663" stroke="#312e81" stroke-width="22" stroke-linecap="round"/>
+  <line x1="518" y1="713" x2="630" y2="713" stroke="#312e81" stroke-width="22" stroke-linecap="round"/>
 </svg>

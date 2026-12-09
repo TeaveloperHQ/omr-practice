@@ -17,22 +17,26 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def render(svg, size=1024):
-    """SVG 를 투명 배경 size×size 로 그려 Pillow 이미지로 돌려준다."""
-    browser = next((b for b in BROWSERS if os.path.exists(b)), None)
-    if not browser:
+    """SVG 를 투명 배경 size×size 로 그려 Pillow 이미지로 돌려준다.
+    Edge 판에 따라 --screenshot 이 파일을 안 남길 때가 있어, 그림이 안 나오면 다음 브라우저로 넘어간다."""
+    browsers = [b for b in BROWSERS if os.path.exists(b)]
+    if not browsers:
         sys.exit("Edge/Chrome 을 찾지 못했습니다.")
-    with tempfile.TemporaryDirectory() as tmp:
-        out = os.path.join(tmp, "out.png")
-        page = os.path.join(tmp, "page.html")
-        with open(page, "w", encoding="utf-8") as f:
-            f.write(f'<body style="margin:0;background:transparent"><img src="file:///{svg.replace(os.sep, "/")}" '
-                    f'width="{size}" height="{size}" style="display:block"></body>')
-        subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars",
-                        "--default-background-color=00000000", f"--window-size={size},{size}",
-                        f"--user-data-dir={os.path.join(tmp, 'profile')}",
-                        f"--screenshot={out}", "file:///" + page.replace(os.sep, "/")],
-                       check=True, capture_output=True, timeout=120)
-        return Image.open(out).convert("RGBA").copy()
+    for browser in browsers:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            out = os.path.join(tmp, "out.png")
+            page = os.path.join(tmp, "page.html")
+            with open(page, "w", encoding="utf-8") as f:
+                f.write(f'<body style="margin:0;background:transparent"><img src="file:///{svg.replace(os.sep, "/")}" '
+                        f'width="{size}" height="{size}" style="display:block"></body>')
+            subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars",
+                            "--default-background-color=00000000", f"--window-size={size},{size}",
+                            f"--user-data-dir={os.path.join(tmp, 'profile')}",
+                            f"--screenshot={out}", "file:///" + page.replace(os.sep, "/")],
+                           capture_output=True, timeout=120)
+            if os.path.exists(out):
+                return Image.open(out).convert("RGBA").copy()
+    sys.exit("브라우저가 그림을 남기지 않았습니다.")
 
 
 big = render(os.path.join(HERE, "icon.svg"))

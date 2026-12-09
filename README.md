@@ -105,7 +105,7 @@ npm run dev:tab                    # 화면 개발(Vite, 53100) — /api 는 811
 ## 아이콘
 
 `branding/` — teaveloper 공용 규격(1024 캔버스 · 800 라운드 사각형 rx 184 · 공식 그라데이션 · 흰 죽방).
-죽방이 싸인펜으로 OMR 답안지 칸을 꽉 채워 칠한다. 작은 크기(16·32·48px)는 답안지 칸 3×3 만 남긴 `icon-small.svg`.
+죽방 옆 OMR 답안지 — 위는 선택형 마킹 칸, 아래는 서술형 답란. 작은 크기(16·32·48px)는 답안지만 굵게 남긴 `icon-small.svg`.
 
 ```bash
 cd branding && python gen.py         # icon.svg / icon-small.svg 다시 만들기
