@@ -134,9 +134,107 @@ export function readSheet(front: InkBitmap, back: InkBitmap, corrections: number
     ...TEACHER_ONLY.filter((spot) => hasInk(spot.side === "front" ? front : back, spot.rect)).map((spot) => spot.label),
   ];
 
-  const doodle = (["front", "back"] as const).filter((s) => doodleInk(s === "front" ? front : back, s) >= DOODLE_MIN_PIXELS);
+  const overflowFront = essayOverflow(front, "front");
+  const overflowBack = essayOverflow(back, "back");
+  const doodle = (["front", "back"] as const).filter(
+    (s) => doodleInk(s === "front" ? front : back, s, s === "front" ? overflowFront : overflowBack) >= DOODLE_MIN_PIXELS,
+  );
+  const essayOverflowNos = [...overflowFront, ...overflowBack].sort((a, b) => a - b);
 
-  return { header, idBoxes, idMarks, idFaint, choices, choicesFaint, essayLines, strayInk: [...new Set(strayInk)], doodle, corrections };
+  return {
+    header, idBoxes, idMarks, idFaint, choices, choicesFaint, essayLines,
+    strayInk: [...new Set(strayInk)], doodle, essayOverflow: essayOverflowNos, corrections,
+  };
+}
+
+/** 테두리 밖으로 이만큼(그림 너비 비율, 잉크 층 1650 에서 약 5px) 넘어간 잉크만 '칸을 넘어감'으로 센다 — 선에 살짝 닿은 획은 봐준다 */
+export const OVERFLOW_TOLERANCE = 0.003;
+/** 테두리 밖 이 거리(그림 너비 비율, 약 50px = 글자 두어 개) 안의 글씨를 그 칸에서 넘어온 것으로 본다 */
+export const OVERFLOW_RING = 0.03;
+/** 테두리 밖 잉크가 이만큼(픽셀)은 있어야 넘어간 것으로 본다 */
+export const OVERFLOW_MIN_PIXELS = 20;
+
+/**
+ * 논술형 답이 인쇄된 테두리(frame) 밖으로 넘어간 칸 번호들.
+ * 잉크를 이어진 덩어리(획·글자)로 나눠, 덩어리마다 픽셀이 가장 많이 든 칸을 '주인'으로 정한다.
+ * 어느 칸에도 안 걸친 덩어리는 가장 가까운 칸(테두리 밖 OVERFLOW_RING 안)의 것 — 칸 끝을 지나 여백에 이어 쓴 글자.
+ * 주인 칸 테두리 밖으로 OVERFLOW_TOLERANCE 보다 멀리 나간 픽셀이 쌓여 OVERFLOW_MIN_PIXELS 이상이면 그 칸은 넘어간 것.
+ * 주인 칸 안에 글씨가 없으면(빈 칸 옆 낙서) 넘어감이 아니라 낙서로 둔다.
+ */
+export function essayOverflow(bitmap: InkBitmap, side: "front" | "back"): number[] {
+  const { width, height, data } = bitmap;
+  const frames = ESSAY_LAYOUT.filter((box) => box.side === side).map((box) => ({
+    no: box.no,
+    x0: Math.floor(box.frame.x * width),
+    y0: Math.floor(box.frame.y * height),
+    x1: Math.ceil((box.frame.x + box.frame.w) * width) - 1,
+    y1: Math.ceil((box.frame.y + box.frame.h) * height) - 1,
+    written: hasInk(bitmap, box.rect),
+  }));
+  if (frames.length === 0) return [];
+  const ring = Math.round(OVERFLOW_RING * width);
+  const tolerance = Math.max(2, Math.round(OVERFLOW_TOLERANCE * width));
+  const X0 = Math.max(0, Math.min(...frames.map((f) => f.x0)) - ring);
+  const Y0 = Math.max(0, Math.min(...frames.map((f) => f.y0)) - ring);
+  const X1 = Math.min(width - 1, Math.max(...frames.map((f) => f.x1)) + ring);
+  const Y1 = Math.min(height - 1, Math.max(...frames.map((f) => f.y1)) + ring);
+  const outside = (f: (typeof frames)[number], x: number, y: number) => Math.max(f.x0 - x, x - f.x1, f.y0 - y, y - f.y1, 0);
+
+  const seen = new Uint8Array(width * height);
+  const found = new Set<number>();
+  const stack: number[] = [];
+  const pixels: number[] = [];
+  for (let y = Y0; y <= Y1; y++) {
+    for (let x = X0; x <= X1; x++) {
+      const start = y * width + x;
+      if (seen[start] || !isInk(data, start * 4)) continue;
+      // 이어진 잉크 덩어리 하나 (8방향)
+      pixels.length = 0;
+      stack.push(start);
+      seen[start] = 1;
+      while (stack.length) {
+        const i = stack.pop() as number;
+        pixels.push(i);
+        const px = i % width;
+        const py = (i - px) / width;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = px + dx;
+            const ny = py + dy;
+            if (nx < X0 || nx > X1 || ny < Y0 || ny > Y1) continue;
+            const j = ny * width + nx;
+            if (!seen[j] && isInk(data, j * 4)) {
+              seen[j] = 1;
+              stack.push(j);
+            }
+          }
+        }
+      }
+      // 주인 칸: 픽셀이 가장 많이 든 칸, 없으면 가장 가까운 칸
+      let owner = frames[0]!;
+      let best = -1;
+      for (const f of frames) {
+        let inside = 0;
+        for (const i of pixels) if (outside(f, i % width, Math.floor(i / width)) === 0) inside++;
+        if (inside > best) [owner, best] = [f, inside];
+      }
+      if (best === 0) {
+        let nearest = Infinity;
+        for (const f of frames) {
+          for (const i of pixels) {
+            const d = outside(f, i % width, Math.floor(i / width));
+            if (d < nearest) [owner, nearest] = [f, d];
+          }
+        }
+        if (nearest > ring) continue;
+      }
+      if (!owner.written || found.has(owner.no)) continue;
+      let beyond = 0;
+      for (const i of pixels) if (outside(owner, i % width, Math.floor(i / width)) > tolerance) beyond++;
+      if (beyond >= OVERFLOW_MIN_PIXELS) found.add(owner.no);
+    }
+  }
+  return [...found].sort((a, b) => a - b);
 }
 
 /** 칸 밖 잉크가 이만큼(픽셀)은 있어야 낙서로 본다 — 펜이 살짝 스친 점·짧은 선은 봐준다 */
@@ -146,7 +244,7 @@ export const DOODLE_MIN_PIXELS = 150;
  * 답 쓰는 칸(인적 사항·학번·선택형·논술형 답란) 밖의 잉크 픽셀 수.
  * 선생님 칸·검은 막대는 strayInk 로 따로 알려 주므로 여기서는 세지 않는다. 칸 둘레는 넉넉히 봐준다.
  */
-export function doodleInk(bitmap: InkBitmap, side: "front" | "back"): number {
+export function doodleInk(bitmap: InkBitmap, side: "front" | "back", overflow: readonly number[] = []): number {
   const { width, height, data } = bitmap;
   const allowed = new Uint8Array(width * height);
   const mark = (rect: Rect, pad: number) => {
@@ -158,7 +256,10 @@ export function doodleInk(bitmap: InkBitmap, side: "front" | "back"): number {
   };
   const PAD = 0.012; // 칸 둘레 여유 (그림 너비의 1.2%)
 
-  for (const box of ESSAY_LAYOUT) if (box.side === side) mark(box.rect, PAD);
+  // 논술형은 인쇄된 테두리까지. 칸을 넘어간 칸은 essayOverflow 가 따로 알려 주므로 넘어간 자리(OVERFLOW_RING)도 여기서는 세지 않는다
+  for (const box of ESSAY_LAYOUT) {
+    if (box.side === side) mark(box.frame, overflow.includes(box.no) ? OVERFLOW_RING : PAD);
+  }
   for (const spot of TEACHER_ONLY) if (spot.side === side) mark(spot.rect, 0);
   if (side === "front") {
     mark(TIMING_MARKS, 0);
@@ -198,6 +299,7 @@ export function emptySheet(): SheetAnswers {
     essayLines: Array.from({ length: ESSAY_COUNT }, () => 0),
     strayInk: [],
     doodle: [],
+    essayOverflow: [],
     corrections: 0,
   };
 }

@@ -43,7 +43,8 @@ export interface SheetLayout {
   /** 손으로 쓰는 칸 (학기·차·학년·반·번·성명·과목명) */
   header: { key: HeaderField; rect: Box }[];
   /** 논술형 1~7 답란 (점수 칸은 빼고) */
-  essay: { no: number; side: Side; rect: Box }[];
+  /** 논술형 답란. rect = 글 쓰는 자리(줄 수를 센다), frame = 인쇄된 테두리(이 밖으로 넘어가면 '칸을 넘어감'). frame 이 없으면 rect */
+  essay: { no: number; side: Side; rect: Box; frame?: Box }[];
   /** 학생이 손대면 안 되는 선생님 칸 */
   teacherOnly: { side: Side; label: string; rect: Box }[];
   /** 맨 위 검은 막대 (기계가 읽는 표시) */
@@ -81,13 +82,14 @@ export const DEFAULT_LAYOUT: SheetLayout = {
     { key: "subject", rect: [150, 470, 420, 514] },
   ],
   essay: [
-    { no: 1, side: "front", rect: [950, 250, 1955, 578] },
-    { no: 2, side: "front", rect: [950, 672, 1955, 1001] },
-    { no: 3, side: "front", rect: [950, 1095, 1955, 1424] },
-    { no: 4, side: "back", rect: [130, 155, 993, 715] },
-    { no: 5, side: "back", rect: [130, 811, 993, 1372] },
-    { no: 6, side: "back", rect: [1063, 155, 1926, 715] },
-    { no: 7, side: "back", rect: [1063, 811, 1926, 1372] },
+    // frame 은 스캔의 인쇄된 선을 재서 맞춤 (2026-12-10)
+    { no: 1, side: "front", rect: [950, 250, 1955, 578], frame: [943, 243, 1962, 667] },
+    { no: 2, side: "front", rect: [950, 672, 1955, 1001], frame: [943, 667, 1962, 1090] },
+    { no: 3, side: "front", rect: [950, 1095, 1955, 1424], frame: [943, 1090, 1962, 1512] },
+    { no: 4, side: "back", rect: [130, 155, 993, 715], frame: [122, 148, 999, 806] },
+    { no: 5, side: "back", rect: [130, 811, 993, 1372], frame: [122, 806, 999, 1461] },
+    { no: 6, side: "back", rect: [1063, 155, 1926, 715], frame: [1056, 148, 1932, 806] },
+    { no: 7, side: "back", rect: [1063, 811, 1926, 1372], frame: [1056, 806, 1932, 1461] },
   ],
   teacherOnly: [
     { side: "front", label: "총점", rect: [1678, 68, 1962, 168] },
@@ -161,7 +163,7 @@ export let OMR_IMAGE: OmrImage;
 export let BUBBLE: { w: number; h: number };
 export let ID_LAYOUT: readonly IdColumnLayout[];
 export let HEADER_LAYOUT: readonly { key: HeaderField; label: string; rect: Rect; numeric: boolean }[];
-export let ESSAY_LAYOUT: readonly { no: number; side: Side; rect: Rect }[];
+export let ESSAY_LAYOUT: readonly { no: number; side: Side; rect: Rect; frame: Rect }[];
 export let TEACHER_ONLY: readonly { side: Side; label: string; rect: Rect }[];
 /** 맨 위 검은 막대 (기계가 읽는 표시) — 낙서 금지 */
 export let TIMING_MARKS: Rect;
@@ -194,7 +196,7 @@ export function layoutProblem(value: unknown): string | null {
   if (!Array.isArray(l.header) || l.header.length !== headerKeys.length || !headerKeys.every((k) => l.header.some((h) => h.key === k && isBox(h.rect)))) {
     return `header 는 ${headerKeys.join("·")} 7칸이어야 합니다.`;
   }
-  if (!Array.isArray(l.essay) || l.essay.length !== 7 || ![1, 2, 3, 4, 5, 6, 7].every((no) => l.essay.some((e) => e.no === no && (e.side === "front" || e.side === "back") && isBox(e.rect)))) {
+  if (!Array.isArray(l.essay) || l.essay.length !== 7 || ![1, 2, 3, 4, 5, 6, 7].every((no) => l.essay.some((e) => e.no === no && (e.side === "front" || e.side === "back") && isBox(e.rect) && (e.frame == null || isBox(e.frame))))) {
     return "essay 는 논술형 1~7번 칸이 모두 있어야 합니다.";
   }
   if (!Array.isArray(l.teacherOnly) || l.teacherOnly.some((t) => (t.side !== "front" && t.side !== "back") || typeof t.label !== "string" || !isBox(t.rect))) return "teacherOnly 가 올바르지 않습니다.";
@@ -224,7 +226,7 @@ export function configureLayout(layout: SheetLayout = DEFAULT_LAYOUT, image: { f
     const field = layout.header.find((h) => h.key === key);
     return { key, ...HEADER_LABELS[key], rect: rect(field?.rect ?? [0, 0, 0, 0]) };
   });
-  ESSAY_LAYOUT = [...layout.essay].sort((a, b) => a.no - b.no).map((e) => ({ no: e.no, side: e.side, rect: rect(e.rect) }));
+  ESSAY_LAYOUT = [...layout.essay].sort((a, b) => a.no - b.no).map((e) => ({ no: e.no, side: e.side, rect: rect(e.rect), frame: rect(e.frame ?? e.rect) }));
   TEACHER_ONLY = layout.teacherOnly.map((t) => ({ side: t.side, label: t.label, rect: rect(t.rect) }));
   TIMING_MARKS = rect(layout.timingMarks);
   IDENTITY_BLOCK = rect(layout.identityBlock);

@@ -41,7 +41,9 @@ type SheetAnswers struct {
 	EssayLines   []int            `json:"essayLines"`
 	StrayInk     []string         `json:"strayInk"`
 	Doodle       []string         `json:"doodle,omitempty"`
-	Corrections  int              `json:"corrections"`
+	// 답이 테두리 밖으로 넘어간 논술형 칸 번호 (예전 제출에는 없다)
+	EssayOverflow []int `json:"essayOverflow,omitempty"`
+	Corrections   int   `json:"corrections"`
 }
 
 type Issue struct {
@@ -97,6 +99,7 @@ var issueLabels = map[string]string{
 	"essay_parts":     "소문항 표기",
 	"essay_items":     "가짓수 표기",
 	"essay_other_box": "다른 칸에 이어/옮겨 쓰기",
+	"essay_overflow":  "논술형 칸 넘어감",
 	"stray_ink":       "선생님 칸에 씀",
 	"doodle":          "답안지에 낙서",
 	"correction_used": "수정테이프 사용",
@@ -304,6 +307,12 @@ func checkSheet(set *PracticeSet, sheet *SheetAnswers, identity *Identity, key [
 		add("essay_extra", "warning",
 			fmt.Sprintf("논술형 %d번은 문제가 없는 칸이에요. 다른 문제 답을 이어 쓰거나 옮겨 쓴 것이라면, 이 칸 맨 앞에 '○번 이어서)' 또는 '○번 답)'을 쓰고 원래 칸에도 표시해요.", extra.no),
 			fmt.Sprintf("essay.%d", extra.no))
+	}
+
+	for _, no := range sheet.EssayOverflow {
+		add("essay_overflow", "info", // 표시를 했는지는 기계가 못 읽으므로 안내만
+			fmt.Sprintf("논술형 %[1]d번 답이 칸 테두리 밖으로 넘어갔어요. 답이 길거나 실수 때문에 양식대로 쓰기 어려우면 바꿔 써도 괜찮아요. 다만 채점하는 선생님이 몇 번 답인지 알 수 있게 번호와 답을 이어 줘요. 칸 밖으로 넘기기보다 칸 끝에 '→ ○번 칸에 계속'을 쓰고, 문제가 없는 빈 칸 앞에 '%[1]d번 이어서)'를 쓰고 이어 쓰면 가장 분명해요.", no),
+			fmt.Sprintf("essay.%d", no))
 	}
 
 	// 5. 쓰면 안 되는 곳

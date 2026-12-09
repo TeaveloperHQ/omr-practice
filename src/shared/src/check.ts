@@ -23,6 +23,7 @@ export type IssueCode =
   | "essay_parts" // 소문항(1-1, 1-2)을 줄을 나눠 쓰지 않은 것 같다
   | "essay_items" // 'N가지만'인데 줄 수가 N 과 다르다
   | "essay_other_box" // (연습) 다른 번호 칸에 이어 쓰기·옮겨 쓰기
+  | "essay_overflow" // 논술형 답이 칸 테두리 밖으로 넘어갔다
   | "stray_ink" // 선생님 칸·검은 막대에 잉크가 묻었다
   | "doodle" // 답 쓰는 칸 밖(여백)에 낙서했다
   | "correction_used" // 수정테이프를 썼다
@@ -62,6 +63,7 @@ export const ISSUE_LABELS: Record<IssueCode, string> = {
   essay_parts: "소문항 표기",
   essay_items: "가짓수 표기",
   essay_other_box: "다른 칸에 이어/옮겨 쓰기",
+  essay_overflow: "논술형 칸 넘어감",
   stray_ink: "선생님 칸에 씀",
   doodle: "답안지에 낙서",
   correction_used: "수정테이프 사용",
@@ -230,6 +232,16 @@ export function checkSheet(set: PracticeSet, sheet: SheetAnswers, identity: Iden
       "warning",
       `논술형 ${extra.no}번은 문제가 없는 칸이에요. 다른 문제 답을 이어 쓰거나 옮겨 쓴 것이라면, 이 칸 맨 앞에 '○번 이어서)' 또는 '○번 답)'을 쓰고 원래 칸에도 표시해요.`,
       `essay.${extra.no}`,
+    );
+  }
+
+  for (const no of sheet.essayOverflow ?? []) {
+    add(
+      "essay_overflow",
+      // 표시를 했는지는 기계가 못 읽으므로 안내만 한다 (통과를 막지 않음)
+      "info",
+      `논술형 ${no}번 답이 칸 테두리 밖으로 넘어갔어요. 답이 길거나 실수 때문에 양식대로 쓰기 어려우면 바꿔 써도 괜찮아요. 다만 채점하는 선생님이 몇 번 답인지 알 수 있게 번호와 답을 이어 줘요. 칸 밖으로 넘기기보다 칸 끝에 '→ ○번 칸에 계속'을 쓰고, 문제가 없는 빈 칸 앞에 '${no}번 이어서)'를 쓰고 이어 쓰면 가장 분명해요.`,
+      `essay.${no}`,
     );
   }
 

@@ -367,6 +367,14 @@ func validateSheet(s *SheetAnswers) error {
 			return bad
 		}
 	}
+	if len(s.EssayOverflow) > essayCount {
+		return bad
+	}
+	for _, no := range s.EssayOverflow {
+		if no < 1 || no > essayCount {
+			return bad
+		}
+	}
 	if s.Corrections < 0 || s.Corrections > 1000 {
 		return bad
 	}

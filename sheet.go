@@ -149,9 +149,10 @@ type sheetLayout struct {
 		Rect box    `json:"rect"`
 	} `json:"header"`
 	Essay []struct {
-		No   int    `json:"no"`
-		Side string `json:"side"`
-		Rect box    `json:"rect"`
+		No    int    `json:"no"`
+		Side  string `json:"side"`
+		Rect  box    `json:"rect"`
+		Frame box    `json:"frame"` // 없어도 됨 (없으면 rect)
 	} `json:"essay"`
 	TeacherOnly []struct {
 		Side  string `json:"side"`
@@ -211,7 +212,7 @@ func validLayout(b []byte) error {
 	}
 	nos := map[int]bool{}
 	for _, e := range l.Essay {
-		if (e.Side != "front" && e.Side != "back") || !e.Rect.ok() {
+		if (e.Side != "front" && e.Side != "back") || !e.Rect.ok() || (e.Frame != nil && !e.Frame.ok()) {
 			return fmt.Errorf("essay %d번 칸이 올바르지 않습니다", e.No)
 		}
 		nos[e.No] = true

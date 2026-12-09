@@ -120,6 +120,51 @@ describe("readSheet + checkSheet", () => {
     expect(codes).toContain("essay_wrong_box@essay.3");
   });
 
+  it("논술형 답이 테두리 밖으로 넘어가면 알려 주고, 선에 살짝 닿은 것은 봐준다", () => {
+    const step3 = findSet("step3-essay-box")!;
+    const box1 = ESSAY_LAYOUT.find((e) => e.no === 1)!;
+    const box2 = ESSAY_LAYOUT.find((e) => e.no === 2)!;
+    const right = (box1.frame.x + box1.frame.w) * W; // 1번 칸 오른쪽 테두리
+    const bottom = (box1.frame.y + box1.frame.h) * H; // 1번 칸 아래 테두리 (= 2번 칸 위 테두리)
+    const y = box1.rect.y * H + 60;
+    const check = (front: InkBitmap) =>
+      checkSheet(step3.set, readSheet(front, blank(), 0), identity, step3.key.answers).issues.map((i) => `${i.code}@${i.where ?? ""}`);
+    const written = () => {
+      const front = goodFront(step3.key.answers);
+      writeLine(front, box1.rect);
+      writeLine(front, box2.rect);
+      return front;
+    };
+
+    // 1) 바르게 씀
+    expect(check(written())).toEqual(["all_clear@"]);
+
+    // 2) 줄 끝 획이 테두리에 살짝 닿음 (2px) — 봐준다
+    let front = written();
+    paint(front, right - 80, y, right + 2, y + 5);
+    expect(check(front)).toEqual(["all_clear@"]);
+
+    // 3) 줄이 오른쪽 테두리를 지나 여백까지 이어짐
+    front = written();
+    paint(front, right - 80, y, right + 25, y + 5);
+    let codes = check(front);
+    expect(codes).toContain("essay_overflow@essay.1");
+    expect(codes.some((c) => c.startsWith("doodle"))).toBe(false); // 낙서로 또 세지 않는다
+    expect(codes).toContain("all_clear@"); // 번호·답을 이어 표시했는지는 못 읽으므로 안내만 (통과는 막지 않음)
+
+    // 4) 테두리 밖 여백에 따로 떨어진 글자 (칸 끝을 지나 이어 씀)
+    front = written();
+    paint(front, right + 10, y, right + 30, y + 20);
+    expect(check(front)).toContain("essay_overflow@essay.1");
+
+    // 5) 1번 칸 마지막 줄이 아래 테두리를 넘어 2번 칸으로 — 1번 칸이 넘어간 것
+    front = written();
+    paint(front, box1.rect.x * W + 300, bottom - 30, box1.rect.x * W + 306, bottom + 15);
+    codes = check(front);
+    expect(codes).toContain("essay_overflow@essay.1");
+    expect(codes).not.toContain("essay_overflow@essay.2");
+  });
+
   it("답 쓰는 칸 밖 여백에 낙서하면 알려 주고, 점 하나는 봐준다", () => {
     const step1 = findSet("step1-marking")!;
     const front = goodFront(step1.key.answers);

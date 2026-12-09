@@ -81,6 +81,7 @@ function sheetFor(entry: Entry, style: "good" | "messy" | "shift") {
     essayLines,
     strayInk: messy && chance(0.2) ? [pick(["총점", "논술형 점수", "결시", "점수", "검은 막대"])] : [],
     ...(chance(0.7) ? { doodle: messy && chance(0.3) ? [pick(["front", "back"] as const)] : [] } : {}),
+    ...(chance(0.7) ? { essayOverflow: messy && chance(0.3) ? [...new Set([1 + digits(6), 1 + digits(6)])].sort((x, y) => x - y) : [] } : {}),
     corrections: messy && chance(0.3) ? 1 + digits(3) : 0,
   };
   return { identity, sheet };

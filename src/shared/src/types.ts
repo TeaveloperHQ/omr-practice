@@ -128,6 +128,8 @@ export interface SheetAnswers {
   strayInk: string[];
   /** 답 쓰는 칸 밖(여백 등)에 낙서가 있는 면. 예전 제출에는 없다 */
   doodle?: ("front" | "back")[];
+  /** 답이 인쇄된 테두리 밖으로 넘어간 논술형 칸 번호. 예전 제출에는 없다 */
+  essayOverflow?: number[];
   /** 수정테이프를 쓴 횟수 */
   corrections: number;
 }
