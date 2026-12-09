@@ -3,3 +3,4 @@ export * from "./types.js";
 export * from "./layout.js";
 export * from "./ink.js";
 export * from "./check.js";
+export * from "./progress.js";

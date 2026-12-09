@@ -37,6 +37,8 @@ Teams 탭으로 쓰는 판은 **`teams` 브랜치**에 있다(Entra SSO · Share
 
 ## 교사 화면 (`/host`, 교사 PC에서만 열림)
 
+- **단계 통과 현황** 탭(`CampaignProgress.tsx`): 단계별 제출 목록 7개를 불러와 화면에서 학생별 통과를 계산한다(`src/shared/src/progress.ts`, 서버 API 따로 없음 — Teams 판과 같은 파일).
+
 - 접속 QR · **QR 크게 띄우기**(`/qr`, 프로젝터용) · **엑셀(CSV) 내려받기** · 유선(랜선) 연결 경고
 - 단계별 제출 현황 · 자주 나온 실수 · 잉크 겹쳐 보기 · 학생에게 한마디
 - 제출·잉크는 exe 옆 `omr-practice-data/` 에 저장. 학생 이름·잉크는 PC 밖으로 보내지 않는다.
