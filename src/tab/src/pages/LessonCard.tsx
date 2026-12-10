@@ -1,6 +1,7 @@
 import { Body1, Button, Card, CardHeader, makeStyles, Subtitle2, Text, tokens } from "@fluentui/react-components";
 import type { Lesson } from "@omr-practice/shared";
 import type { ReactNode } from "react";
+import { EssayOnSheet, InkNote } from "../omr/EssayOnSheet";
 
 const INK_COLOR = "#141414";
 
@@ -9,21 +10,10 @@ const useStyles = makeStyles({
   rules: { margin: 0, paddingLeft: "20px", display: "flex", flexDirection: "column", gap: tokens.spacingVerticalS },
   demo: { display: "flex", flexWrap: "wrap", gap: tokens.spacingHorizontalL, justifyContent: "center", padding: tokens.spacingVerticalM },
   figure: { display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", margin: 0 },
-  essay: {
-    fontFamily: "'Nanum Pen Script', 'Segoe Print', cursive",
-    fontSize: "20px",
-    lineHeight: 1.5,
-    border: "2px solid #2e8b9a",
-    background: "#fffde8",
-    padding: "8px 14px",
-    minWidth: "240px",
-    whiteSpace: "pre-line",
-  },
   section: { width: "100%", textAlign: "center", margin: `${tokens.spacingVerticalS} 0 0` },
   pair: { display: "flex", gap: "10px", alignItems: "stretch" },
   box: { position: "relative", display: "flex", flexDirection: "column", gap: "2px" },
   boxNo: { fontSize: "12px", color: "#2e8b9a", fontWeight: 700 },
-  small: { minWidth: "170px", maxWidth: "210px", fontSize: "18px" },
   // 두 줄(=) 긋기 — 글꼴마다 line-through double 이 잘 안 보여서 직접 그린다
   twoLines: {
     position: "relative",
@@ -43,14 +33,7 @@ const useStyles = makeStyles({
   tape: { display: "inline-block", whiteSpace: "nowrap", background: "#ffffff", border: "1px solid #cfcfcf", borderRadius: "2px", padding: "0 3px" },
   messy: { position: "relative", display: "inline-block", whiteSpace: "nowrap", fontWeight: 700 },
   messyOver: { position: "absolute", left: "3px", top: "-2px" },
-  note: { color: "#1d4ed8" },
-  cross: {
-    position: "absolute",
-    inset: "-4px -6px",
-    pointerEvents: "none",
-    background: `linear-gradient(to top right, transparent calc(50% - 1.5px), ${INK_COLOR} calc(50% - 1.5px), ${INK_COLOR} calc(50% + 1.5px), transparent calc(50% + 1.5px)),
-      linear-gradient(to bottom right, transparent calc(50% - 1.5px), ${INK_COLOR} calc(50% - 1.5px), ${INK_COLOR} calc(50% + 1.5px), transparent calc(50% + 1.5px))`,
-  },
+
 });
 
 const INK = "#141414";
@@ -86,23 +69,13 @@ function Figure({ ok, label, children }: { ok: boolean; label: string; children:
   );
 }
 
-/** 논술형 답란 하나 (번호 + 손글씨 칸). crossed 면 큰 X 와 옆에 note */
-function EssayBox({ no, crossed, note, children }: { no: number; crossed?: boolean; note?: string; children: ReactNode }) {
+/** 답안지 앞면·뒷면 표시를 단 예시 */
+function SheetSide({ label, children }: { label: string; children: ReactNode }) {
   const styles = useStyles();
   return (
     <div className={styles.box}>
-      <span className={styles.boxNo}>{no}번 칸</span>
-      <div className={`${styles.essay} ${styles.small}`} style={{ minHeight: "72px", flexGrow: 1, position: "relative" }}>
-        <div style={{ position: "relative", marginBottom: crossed ? "12px" : undefined }}>
-          {children}
-          {crossed && <div className={styles.cross} />}
-        </div>
-        {note && (
-          <div className={styles.note} style={{ textAlign: "right" }}>
-            {note}
-          </div>
-        )}
-      </div>
+      <span className={styles.boxNo}>{label}</span>
+      {children}
     </div>
   );
 }
@@ -201,8 +174,10 @@ function Demo({ kind }: { kind: NonNullable<Lesson["demo"]> }) {
     case "essay-box":
       return (
         <div className={styles.demo}>
-          <Figure ok label="논술형 1번 답은 답안지 '1' 칸에">
-            <div className={styles.essay}>(1) 몸이 불편하거나 나이가 많은 분이 편하게 앉을 수 있도록 하기 위해서이다.</div>
+          <Figure ok label="논술형 1번 답은 답안지 '1' 칸에 — 번호 없이 답만">
+            <EssayOnSheet no={1} width={420}>
+              몸이 불편하거나 나이가 많은 분이 편하게 앉을 수 있도록 하기 위해서이다.
+            </EssayOnSheet>
           </Figure>
         </div>
       );
@@ -210,10 +185,14 @@ function Demo({ kind }: { kind: NonNullable<Lesson["demo"]> }) {
       return (
         <div className={styles.demo}>
           <Figure ok label="소문항 번호를 쓰고 줄을 나눔">
-            <div className={styles.essay}>{"1-1. 분리배출\n1-2. 자원을 다시 쓸 수 있어 쓰레기가 줄어든다."}</div>
+            <EssayOnSheet no={1} width={330}>
+              {"1-1. 분리배출\n1-2. 자원을 다시 쓸 수 있어 쓰레기가 줄어든다."}
+            </EssayOnSheet>
           </Figure>
           <Figure ok={false} label="번호 없이 이어 씀">
-            <div className={styles.essay}>분리배출 자원을 다시 써서 쓰레기가 준다</div>
+            <EssayOnSheet no={1} width={330}>
+              분리배출 자원을 다시 써서 쓰레기가 준다
+            </EssayOnSheet>
           </Figure>
         </div>
       );
@@ -221,10 +200,14 @@ function Demo({ kind }: { kind: NonNullable<Lesson["demo"]> }) {
       return (
         <div className={styles.demo}>
           <Figure ok label="2가지만, ∘를 붙여 한 줄에 하나씩">
-            <div className={styles.essay}>{"∘ 튼튼한 탁자 아래로 들어간다.\n∘ 흔들림이 멈추면 계단으로 나간다."}</div>
+            <EssayOnSheet no={1} width={330}>
+              {"∘ 튼튼한 탁자 아래로 들어간다.\n∘ 흔들림이 멈추면 계단으로 나간다."}
+            </EssayOnSheet>
           </Figure>
           <Figure ok={false} label="3가지를 씀 (앞의 2가지만 채점)">
-            <div className={styles.essay}>{"∘ 탁자 아래로 들어간다.\n∘ 가방으로 머리를 감싼다.\n∘ 계단으로 나간다."}</div>
+            <EssayOnSheet no={1} width={330}>
+              {"∘ 탁자 아래로 들어간다.\n∘ 가방으로 머리를 감싼다.\n∘ 계단으로 나간다."}
+            </EssayOnSheet>
           </Figure>
         </div>
       );
@@ -249,52 +232,66 @@ function Demo({ kind }: { kind: NonNullable<Lesson["demo"]> }) {
 
           <Subtitle2 className={styles.section}>서논술형 — 조금 고칠 때</Subtitle2>
           <Figure ok label="두 줄 긋고 옆에 고쳐 쓰기">
-            <div className={`${styles.essay} ${styles.small}`}>
+            <EssayOnSheet no={1} width={300}>
               설날에는 <span className={styles.twoLines}>송편</span> 떡국을 먹는다.
-            </div>
+            </EssayOnSheet>
           </Figure>
           <Figure ok label="수정테이프로 덮고 다시 쓰기">
-            <div className={`${styles.essay} ${styles.small}`}>
+            <EssayOnSheet no={1} width={300}>
               설날에는 <span className={styles.tape}>떡국</span>을 먹는다.
-            </div>
+            </EssayOnSheet>
           </Figure>
           <Figure ok={false} label="덧써서 알아볼 수 없게">
-            <div className={`${styles.essay} ${styles.small}`}>
+            <EssayOnSheet no={1} width={300}>
               설날에는{" "}
               <span className={styles.messy}>
                 송편<span className={styles.messyOver}>떡국</span>
               </span>
               을 먹는다.
-            </div>
+            </EssayOnSheet>
           </Figure>
 
           <Subtitle2 className={styles.section}>칸이 모자랄 때 — 빈 번호 칸에 이어 쓰기</Subtitle2>
           <Figure ok label="원래 칸 끝 '→ 4번 칸에 계속', 옮긴 칸 맨 앞 '2번 이어서)'">
             <div className={styles.pair}>
-              <EssayBox no={2}>
-                전날 밤 일찍 자고 정해진 시간에 일어나 <span className={styles.note}>→ 4번 칸에 계속</span>
-              </EssayBox>
-              <EssayBox no={4}>
-                <span className={styles.note}>2번 이어서)</span> 여유 있게 집을 나선다.
-              </EssayBox>
+              <SheetSide label="앞면">
+                <EssayOnSheet no={2} width={330}>
+                  전날 밤 일찍 자고 정해진 시간에 일어나 <InkNote>→ 4번 칸에 계속</InkNote>
+                </EssayOnSheet>
+              </SheetSide>
+              <SheetSide label="뒷면">
+                <EssayOnSheet no={4} width={300}>
+                  <InkNote>2번 이어서)</InkNote> 여유 있게 집을 나선다.
+                </EssayOnSheet>
+              </SheetSide>
             </div>
           </Figure>
 
           <Subtitle2 className={styles.section}>너무 많이 틀렸을 때 — 빈 번호 칸에 옮겨 쓰기</Subtitle2>
           <Figure ok label="원래 칸에 크게 X와 '5번 칸에 씀', 옮긴 칸 맨 앞 '3번 답)'">
             <div className={styles.pair}>
-              <EssayBox no={3} crossed note="5번 칸에 씀">
-                급식을 빨리 먹고 싶어서
-              </EssayBox>
-              <EssayBox no={5}>
-                <span className={styles.note}>3번 답)</span> 다투지 않고 모두 안전하게 밥을 받을 수 있기 때문이다.
-              </EssayBox>
+              <SheetSide label="앞면">
+                <EssayOnSheet no={3} width={330} crossed note="5번 칸에 씀">
+                  급식을 빨리 먹고 싶어서
+                </EssayOnSheet>
+              </SheetSide>
+              <SheetSide label="뒷면">
+                <EssayOnSheet no={5} width={300}>
+                  <InkNote>3번 답)</InkNote> 다투지 않고 모두 안전하게 밥을 받을 수 있기 때문이다.
+                </EssayOnSheet>
+              </SheetSide>
             </div>
           </Figure>
           <Figure ok={false} label="표시 없이 다른 칸에 쓰기 · 다른 문제의 칸에 쓰기">
             <div className={styles.pair}>
-              <EssayBox no={3}>{" "}</EssayBox>
-              <EssayBox no={5}>다투지 않고 모두 안전하게 밥을 받을 수 있기 때문이다.</EssayBox>
+              <SheetSide label="앞면">
+                <EssayOnSheet no={3} width={330} />
+              </SheetSide>
+              <SheetSide label="뒷면">
+                <EssayOnSheet no={5} width={300}>
+                  다투지 않고 모두 안전하게 밥을 받을 수 있기 때문이다.
+                </EssayOnSheet>
+              </SheetSide>
             </div>
           </Figure>
         </div>
