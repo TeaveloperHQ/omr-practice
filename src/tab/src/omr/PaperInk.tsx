@@ -30,11 +30,16 @@ export function PaperInk({ tool, fingerDraw, readOnly, children }: Props) {
   const finger = useRef<{ id: number; y: number } | null>(null);
   const [scale, setScale] = useState(1);
   const [height, setHeight] = useState(0);
+  const scroller = useRef<HTMLElement | null>(null);
 
   // 화면 너비에 맞춰 확대·축소
   useLayoutEffect(() => {
     const el = outer.current;
     if (!el) return;
+    // 시험지를 넘기는(스크롤) 상자. 스크롤 막대 자리를 늘 비워 둔다 — 안 그러면 시험지 높이가 상자 높이와 거의 같을 때
+    // 막대가 생김 → 너비 줄어 시험지 작아짐 → 막대 사라짐 → 너비 늘어 시험지 커짐 … 이 매 프레임 되풀이되어 화면이 떨린다.
+    scroller.current = scrollParent(el);
+    if (scroller.current) scroller.current.style.scrollbarGutter = "stable";
     const update = () => setScale(Math.min(MAX_SCALE, el.clientWidth / PAPER_W));
     update();
     const observer = new ResizeObserver(update);
@@ -115,8 +120,7 @@ export function PaperInk({ tool, fingerDraw, readOnly, children }: Props) {
     // 손가락 한 개로 시험지 넘기기 (펜으로 쓰는 동안 손바닥은 무시)
     const f = finger.current;
     if (f && f.id === event.pointerId && !stroke.current) {
-      const scroller = outer.current?.parentElement;
-      if (scroller) scroller.scrollTop -= event.clientY - f.y;
+      if (scroller.current) scroller.current.scrollTop -= event.clientY - f.y;
       f.y = event.clientY;
     }
   }
@@ -142,4 +146,13 @@ export function PaperInk({ tool, fingerDraw, readOnly, children }: Props) {
       </div>
     </div>
   );
+}
+
+/** 위아래로 스크롤되는 가장 가까운 조상 */
+function scrollParent(el: HTMLElement): HTMLElement | null {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const { overflowY } = getComputedStyle(p);
+    if (overflowY === "auto" || overflowY === "scroll") return p;
+  }
+  return null;
 }
